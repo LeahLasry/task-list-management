@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משימות</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+            color: #2c3e50;
+        }
+
+        h1, h2 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 500;
+            margin: 40px 0;
+            color: #5d6d7e;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background-color: #dfe6e9;
+            margin-bottom: 25px;
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        li:hover {
+            background-color: #b2bec3;
+            transform: translateX(5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-title {
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .task-status {
+            font-size: 1.2rem;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            font-size: 1rem;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .btn-success {
+            background-color: #2d6a4f;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+        }
+
+        input[type="text"] {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            border: 1px solid #b2bec3;
+            width: 320px;
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            margin-right: 15px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #95a5a6;
+        }
+
+        button[type="submit"] {
+            padding: 12px 25px;
+            background-color: #2d6a4f;
+            color: white;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 160px;
+            font-weight: 600;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #1b5e20;
+            transform: translateY(-5px);
+        }
+
+        .success-message {
+            background-color: #81c784;
+            color: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.3rem;
+            display: none;
+        }
+
+        .success-message.visible {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            li {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .task-title {
+                font-size: 1.3rem;
+            }
+
+            .task-status {
+                font-size: 1rem;
+            }
+
+            input[type="text"] {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+
+            button[type="submit"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>רשימת משימות</h1>
+
+        <div class="success-message" id="successMessage">המשימה התעדכנה בהצלחה!</div>
+
+        <ul>
+            <% tasks.forEach(function(task) { %>
+                <li>
+                    <div>
+                        <span class="task-title"><%= task.title %></span> - <span class="task-status"><%= task.status %></span>
+                    </div>
+
+                    <% if (task.status !== 1) { %>
+                        <form
+                          action="/tasks/<%= task.id %>/status"
+                          method="post"
+                          onsubmit="return confirm('האם אתה בטוח שברצונך לשנות את הסטטוס?')"
+                          id="updateForm<%= task.id %>"
+                        >
+                          <button type="submit" class="btn btn-success" onclick="showSuccessMessage()">✔ סיים משימה</button>
+                        </form>
+                    <% } %>
+
+                    <form action="/tasks/<%= task.id %>" method="post">
+                        <button type="submit" class="btn btn-danger">מחק</button>
+                    </form>
+                </li>
+            <% }); %>
+        </ul>
+
+        <h2>הוסף משימה חדשה</h2>
+        <form action="/tasks/add" method="POST">
+            <input type="text" id="title" name="title" required placeholder="הכנס כותרת למשימה">
+            <button type="submit">הוסף</button>
+        </form>
+    </div>
+
+    <script>
+        function showSuccessMessage() {
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.add('visible');
+            
+            setTimeout(() => {
+                successMessage.classList.remove('visible');
+            }, 5000); 
+        }
+
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', () => {
+                let sound = new Audio('https://www.soundjay.com/button/beep-07.wav');
+                sound.play();
+            });
+        });
+    </script>
+</body>
+</html>
